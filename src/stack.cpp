@@ -32,17 +32,21 @@ Stack& Stack::operator=(Stack&& other) noexcept {
   return *this;
 }
 
+// 入栈操作：在栈顶添加元素
 void Stack::Push(int value) {
   if (IsFull()) {
     throw std::overflow_error("Stack is full");
   }
+  // 先递增top_指针，然后在top_位置存储元素
   data_[++top_] = value;
 }
 
+// 出栈操作：删除栈顶元素
 void Stack::Pop() {
   if (IsEmpty()) {
     throw std::underflow_error("Stack is empty");
   }
+  // 只需递减top_指针即可（逻辑删除，实际数据还在数组中）
   --top_;
 }
 

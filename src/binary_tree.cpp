@@ -29,16 +29,22 @@ void BinaryTree::Insert(int value) {
   root_ = InsertHelper(root_, value);
 }
 
+// 递归插入节点：根据二叉搜索树的性质，小值在左子树，大值在右子树
 TreeNode* BinaryTree::InsertHelper(TreeNode* node, int value) {
+  // 如果当前节点为空，创建新节点
   if (node == nullptr) {
     return new TreeNode(value);
   }
   
+  // 根据值的大小决定插入到左子树还是右子树
   if (value < node->data) {
+    // 值小于当前节点，插入到左子树
     node->left = InsertHelper(node->left, value);
   } else if (value > node->data) {
+    // 值大于当前节点，插入到右子树
     node->right = InsertHelper(node->right, value);
   }
+  // 如果值相等，不插入（BST不允许重复值）
   
   return node;
 }
@@ -47,31 +53,39 @@ void BinaryTree::Remove(int value) {
   root_ = RemoveHelper(root_, value);
 }
 
+// 递归删除节点：需要处理三种情况
 TreeNode* BinaryTree::RemoveHelper(TreeNode* node, int value) {
   if (node == nullptr) {
     return nullptr;
   }
   
+  // 根据值的大小决定在哪个子树中查找
   if (value < node->data) {
     node->left = RemoveHelper(node->left, value);
   } else if (value > node->data) {
     node->right = RemoveHelper(node->right, value);
   } else {
-    // 找到要删除的节点
+    // 找到要删除的节点，分三种情况处理
+    
+    // 情况1：只有右子树或没有子节点
     if (node->left == nullptr) {
       TreeNode* temp = node->right;
       delete node;
       return temp;
-    } else if (node->right == nullptr) {
+    }
+    // 情况2：只有左子树
+    else if (node->right == nullptr) {
       TreeNode* temp = node->left;
       delete node;
       return temp;
     }
     
-    // 有两个子节点，找到右子树的最小值
+    // 情况3：有两个子节点
+    // 策略：用右子树的最小值（中序遍历的后继）替换当前节点
+    // 然后删除右子树中的最小值节点
     TreeNode* temp = FindMin(node->right);
-    node->data = temp->data;
-    node->right = RemoveHelper(node->right, temp->data);
+    node->data = temp->data;  // 用最小值替换当前节点的值
+    node->right = RemoveHelper(node->right, temp->data);  // 删除右子树中的最小值节点
   }
   
   return node;

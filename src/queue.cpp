@@ -39,19 +39,25 @@ Queue& Queue::operator=(Queue&& other) noexcept {
   return *this;
 }
 
+// 入队操作：在队尾添加元素
 void Queue::Enqueue(int value) {
   if (IsFull()) {
     throw std::overflow_error("Queue is full");
   }
+  // 在rear位置插入元素
   data_[rear_] = value;
+  // 使用模运算实现循环队列：rear指针后移，如果到达末尾则回到开头
   rear_ = (rear_ + 1) % capacity_;
   ++size_;
 }
 
+// 出队操作：删除队首元素
 void Queue::Dequeue() {
   if (IsEmpty()) {
     throw std::underflow_error("Queue is empty");
   }
+  // 使用模运算实现循环队列：front指针后移，如果到达末尾则回到开头
+  // 注意：这里只是移动指针，不实际删除数据（逻辑删除）
   front_ = (front_ + 1) % capacity_;
   --size_;
 }

@@ -34,19 +34,23 @@ Array& Array::operator=(Array&& other) noexcept {
 }
 
 void Array::Insert(std::size_t index, int value) {
+  // 检查索引是否越界（允许在末尾插入，所以是index > size_）
   if (index > size_) {
     throw std::out_of_range("Index out of range");
   }
   
+  // 如果数组已满，先进行扩容（容量翻倍）
   if (size_ >= capacity_) {
     Resize();
   }
   
-  // 将index及之后的元素后移
+  // 将index及之后的元素后移，为新元素腾出位置
+  // 从后往前移动，避免覆盖数据
   for (std::size_t i = size_; i > index; --i) {
     data_[i] = data_[i - 1];
   }
   
+  // 在指定位置插入新元素
   data_[index] = value;
   ++size_;
 }
@@ -56,15 +60,18 @@ void Array::PushBack(int value) {
 }
 
 void Array::Remove(std::size_t index) {
+  // 检查索引是否越界
   if (index >= size_) {
     throw std::out_of_range("Index out of range");
   }
   
-  // 将index之后的元素前移
+  // 将index之后的元素前移，覆盖要删除的元素
+  // 从前往后移动，用后面的元素覆盖前面的元素
   for (std::size_t i = index; i < size_ - 1; ++i) {
     data_[i] = data_[i + 1];
   }
   
+  // 减少数组大小（注意：这里只是逻辑删除，实际内存还在）
   --size_;
 }
 
@@ -115,14 +122,18 @@ void Array::Print() const {
 }
 
 void Array::Resize() {
+  // 容量翻倍策略，减少频繁扩容的开销
   std::size_t new_capacity = capacity_ * 2;
   int* new_data = new int[new_capacity];
   
+  // 将原有数据复制到新数组中
   for (std::size_t i = 0; i < size_; ++i) {
     new_data[i] = data_[i];
   }
   
+  // 释放旧数组内存
   delete[] data_;
+  // 更新指针和容量
   data_ = new_data;
   capacity_ = new_capacity;
 }

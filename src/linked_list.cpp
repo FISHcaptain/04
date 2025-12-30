@@ -53,22 +53,29 @@ void LinkedList::PushBack(int value) {
 }
 
 void LinkedList::Insert(std::size_t index, int value) {
+  // 检查索引是否越界（允许在末尾插入）
   if (index > size_) {
     throw std::out_of_range("Index out of range");
   }
   
+  // 特殊情况：在头部插入
   if (index == 0) {
     PushFront(value);
     return;
   }
   
+  // 特殊情况：在尾部插入
   if (index == size_) {
     PushBack(value);
     return;
   }
   
+  // 一般情况：在中间插入
+  // 1. 找到插入位置的前一个节点
   ListNode* prev = GetNode(index - 1);
+  // 2. 创建新节点
   ListNode* new_node = new ListNode(value);
+  // 3. 将新节点插入到prev和prev->next之间
   new_node->next = prev->next;
   prev->next = new_node;
   ++size_;
@@ -93,6 +100,7 @@ void LinkedList::PopBack() {
     throw std::runtime_error("List is empty");
   }
   
+  // 特殊情况：只有一个节点
   if (head_ == tail_) {
     delete head_;
     head_ = tail_ = nullptr;
@@ -100,8 +108,12 @@ void LinkedList::PopBack() {
     return;
   }
   
+  // 一般情况：找到倒数第二个节点
+  // 因为单链表只能从头遍历，所以需要O(n)时间
   ListNode* prev = GetNode(size_ - 2);
+  // 删除尾节点
   delete tail_;
+  // 更新尾指针
   tail_ = prev;
   tail_->next = nullptr;
   --size_;
